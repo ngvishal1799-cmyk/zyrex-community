@@ -6,5 +6,5 @@ RELEASE/
 NEW EXE/
 web_platform/jobs/
 web_platform/outputs/
-*.exe
+RELEASE/*.exe
 *.apk
