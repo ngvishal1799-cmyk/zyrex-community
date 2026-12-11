@@ -351,7 +351,14 @@ async function pollJob() {
   if (!activeJobId) return;
   const res = await fetch(`/api/job/${activeJobId}`);
   const data = await res.json();
-  document.getElementById('buildStatus').textContent = `STATUS: ${data.status}`;
+  if (!res.ok) {
+    clearInterval(pollTimer);
+    document.getElementById('buildBtn').disabled = false;
+    document.getElementById('buildStatus').textContent = 'STATUS: FAILED';
+    document.getElementById('buildTerminal').textContent += '\n[Error] ' + (data.error || 'Server restarted or job expired.');
+    return;
+  }
+  document.getElementById('buildStatus').textContent = `STATUS: ${data.status || 'UNKNOWN'}`;
   const term = document.getElementById('buildTerminal');
   term.textContent = (data.logs || []).join('\n');
   term.scrollTop = term.scrollHeight;
