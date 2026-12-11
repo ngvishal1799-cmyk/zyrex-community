@@ -162,10 +162,8 @@ async function processBuildJob(job, creds) {
     const uiObj = path.join(workDir, 'ui.o');
     const mainObj = path.join(workDir, 'main.o');
 
-    await Promise.all([
-      runCmd(cxx, ['-c', uiWorkPath, '-o', uiObj, ...flags, ...defs, ...incs], PROJECT_ROOT, env),
-      runCmd(cxx, ['-c', mainWorkPath, '-o', mainObj, ...flags, ...defs, ...incs], PROJECT_ROOT, env)
-    ]);
+    await runCmd(cxx, ['-c', uiWorkPath, '-o', uiObj, ...flags, ...defs, ...incs], PROJECT_ROOT, env);
+    await runCmd(cxx, ['-c', mainWorkPath, '-o', mainObj, ...flags, ...defs, ...incs], PROJECT_ROOT, env);
     appendLog(job, 'Compilation completed');
 
     const outExe = path.join(outDir, `${job.exeName}.exe`);
