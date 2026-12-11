@@ -71,7 +71,7 @@ function addActivity(session, event, jobId = '-') {
 }
 
 function sanitizeText(s, maxLen = 40) {
-  return String(s || '').replace(/[^a-zA-Z0-9 _\-\.]/g, '').trim().slice(0, maxLen);
+  return String(s || '').replace(/[^a-zA-Z0-9 _\-\.']/g, '').trim().slice(0, maxLen);
 }
 
 function sanitizeExeName(s) {
