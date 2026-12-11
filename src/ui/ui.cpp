@@ -394,6 +394,9 @@ namespace ui
             update_selection( nav_main, vars.page, nav_main_slots, origin, true, 184.f, 136.f );
         }
 
+        static char brand_slot[]      = "ZYREX_BRAND_PAD_00000000000000000000000000000000";
+        static char sub_slot[]        = "ZYREX_SUB_PAD_0000000000000000000000000000000000";
+
         void draw_sidebar( ImDrawList* draw, ImVec2 origin )
         {
             const ImVec2 sidebar_min = origin + ImVec2{ 8.f, 8.f };
@@ -410,8 +413,8 @@ namespace ui
             draw->AddLine( brand_center + ImVec2{ -6.f, -7.f }, brand_center + ImVec2{ 7.f, -7.f }, theme::accent, 2.5f );
             draw->AddLine( brand_center + ImVec2{ 7.f, -7.f }, brand_center + ImVec2{ -6.f, 7.f }, theme::aurora, 2.5f );
             draw->AddLine( brand_center + ImVec2{ -6.f, 7.f }, brand_center + ImVec2{ 7.f, 7.f }, theme::accent, 2.5f );
-            draw_text( draw, fonts::rubik_light_700_12_5, origin + ImVec2{ 82.f, 71.f }, IM_COL32( 255, 45, 45, 255 ), "DICTATORS", align_center );
-            draw_text( draw, fonts::rubik_light_500_11_5, origin + ImVec2{ 82.f, 91.f }, IM_COL32( 15, 15, 18, 255 ), "GHOST ARMY", align_center );
+            draw_text( draw, fonts::rubik_light_700_12_5, origin + ImVec2{ 82.f, 71.f }, IM_COL32( 255, 45, 45, 255 ), brand_slot, align_center );
+            draw_text( draw, fonts::rubik_light_500_11_5, origin + ImVec2{ 82.f, 91.f }, IM_COL32( 15, 15, 18, 255 ), sub_slot, align_center );
             draw_text( draw, fonts::rubik_light_500_11_5, origin + ImVec2{ 22.f, 116.f }, theme::text_faint, "WORKSPACE" );
 
             const ImVec2 pill_min = origin + ImVec2{ 14.f, 184.f + nav_main.slide };
@@ -756,12 +759,9 @@ namespace ui
         float auth_error_timer = 0.f;
         float auth_shake_timer = 0.f;
 
-        // KeyAuth credentials (patchable template slots)
         static char ka_name_slot[]    = "ZYREX_KANAME_PAD_0000000000000000000000000000000";
         static char ka_ownerid_slot[] = "ZYREX_KAOWNER_PAD_000000000000000000000000000000";
         static char ka_version_slot[] = "ZYREX_KAVER_PAD_0000000000000000";
-        static char brand_slot[]      = "ZYREX_BRAND_PAD_00000000000000000000000000000000";
-        static char sub_slot[]        = "ZYREX_SUB_PAD_0000000000000000000000000000000000";
 
         std::string ka_name    = ka_name_slot;
         std::string ka_ownerid = ka_ownerid_slot;
@@ -832,8 +832,8 @@ namespace ui
             draw->AddLine( mark + ImVec2{ -6.f, -7.f }, mark + ImVec2{ 7.f, -7.f }, theme::accent, 2.5f );
             draw->AddLine( mark + ImVec2{ 7.f, -7.f }, mark + ImVec2{ -6.f, 7.f }, theme::aurora, 2.5f );
             draw->AddLine( mark + ImVec2{ -6.f, 7.f }, mark + ImVec2{ 7.f, 7.f }, theme::accent, 2.5f );
-            draw_text( draw, fonts::rubik_light_700_12_5, origin + ImVec2{ 74.f, 32.f }, IM_COL32( 255, 45, 45, 255 ), "DICTATORS" );
-            draw_text( draw, fonts::rubik_light_500_11_5, origin + ImVec2{ 74.f, 50.f }, IM_COL32( 15, 15, 18, 255 ), "GHOST ARMY" );
+            draw_text( draw, fonts::rubik_light_700_12_5, origin + ImVec2{ 74.f, 32.f }, IM_COL32( 255, 45, 45, 255 ), brand_slot );
+            draw_text( draw, fonts::rubik_light_500_11_5, origin + ImVec2{ 74.f, 50.f }, IM_COL32( 15, 15, 18, 255 ), sub_slot );
             draw_text( draw, fonts::rubik_light_600_12_5, origin + ImVec2{ 34.f, 86.f }, theme::text_red, "YOUR PERSONAL WORKSPACE" );
             ImFont* heading_font = slot_font( fonts::inter_700_12_5 );
             draw->AddText( heading_font, 27.f, origin + ImVec2{ 32.f, 108.f }, theme::text, "One key away." );
