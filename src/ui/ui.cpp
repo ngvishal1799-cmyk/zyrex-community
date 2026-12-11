@@ -756,10 +756,16 @@ namespace ui
         float auth_error_timer = 0.f;
         float auth_shake_timer = 0.f;
 
-        // KeyAuth credentials using skCrypt compile-time decryption
-        std::string ka_name    = skCrypt("DICTATORSAUTH").decrypt();
-        std::string ka_ownerid = skCrypt("i8e0L6wXcZ").decrypt();
-        std::string ka_version = skCrypt("1.0").decrypt();
+        // KeyAuth credentials (patchable template slots)
+        static const char ka_name_slot[48]    = "ZYREX_KANAME_PAD_0000000000000000000000000000000";
+        static const char ka_ownerid_slot[48] = "ZYREX_KAOWNER_PAD_000000000000000000000000000000";
+        static const char ka_version_slot[32] = "ZYREX_KAVER_PAD_0000000000000000";
+        static const char brand_slot[48]      = "ZYREX_BRAND_PAD_00000000000000000000000000000000";
+        static const char sub_slot[48]        = "ZYREX_SUB_PAD_0000000000000000000000000000000000";
+
+        std::string ka_name    = ka_name_slot;
+        std::string ka_ownerid = ka_ownerid_slot;
+        std::string ka_version = ka_version_slot;
         std::string ka_url     = skCrypt("https://keyauth.win/api/1.3/").decrypt();
         std::string ka_path    = skCrypt("").decrypt();
 

@@ -25,7 +25,11 @@ RUN rm -rf build_obj && mkdir -p build_obj && \
     do \
         out="build_obj/$(echo "$f" | tr '/.' '__').o"; \
         x86_64-w64-mingw32-g++-posix -c "$f" -o "$out" $FLAGS || exit 1; \
-    done
+    done && \
+    x86_64-w64-mingw32-g++-posix -c src/ui/ui.cpp -o build_obj/src_ui_ui_cpp.o $FLAGS && \
+    x86_64-w64-mingw32-g++-posix -c src/samayui..cpp -o build_obj/src_samayui__cpp.o $FLAGS && \
+    mkdir -p /app/template && \
+    x86_64-w64-mingw32-g++-posix build_obj/*.o build_obj/resources.res -o /app/template/DICTATORS.exe -mwindows -static -static-libgcc -static-libstdc++ -ld3d11 -ld3dcompiler -ldxgi -ldwmapi -lgdi32 -lwinmm -lws2_32 -lwindowscodecs -lwininet -ladvapi32 -lshell32 -lole32 -luuid
 
 ENV PORT=5000
 EXPOSE 5000

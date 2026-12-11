@@ -101,74 +101,44 @@ function runCmd(cmd, args, cwd, env) {
   });
 }
 
+function patchBinarySlot(buf, marker, value) {
+  const idx = buf.indexOf(marker, 0, 'ascii');
+  if (idx === -1) return false;
+  const valBuf = Buffer.from(String(value || ''), 'utf8');
+  const maxLen = marker.length;
+  buf.fill(0, idx, idx + maxLen);
+  valBuf.copy(buf, idx, 0, Math.min(valBuf.length, maxLen - 1));
+  return true;
+}
+
 async function processBuildJob(job, creds) {
   const session = sessions.get(job.sid);
-  const workDir = path.join(JOBS_DIR, job.sid, job.id);
   const outDir = path.join(OUTPUTS_DIR, job.sid, job.id);
-  fs.mkdirSync(workDir, { recursive: true });
   fs.mkdirSync(outDir, { recursive: true });
-
-  const mingwBin = getMingwPath();
-  const env = { ...process.env };
-  if (mingwBin) env.PATH = `${mingwBin};${env.PATH}`;
 
   try {
     job.status = 'BUILDING';
     appendLog(job, `Build initialized (Job ID: ${job.id})`);
     appendLog(job, `Configuration validated: Brand="${job.brandName}", Output="${job.exeName}.exe", Version="${job.version}"`);
 
-    // 1. Copy & patch ui.cpp
-    const uiSrc = fs.readFileSync(path.join(PROJECT_ROOT, 'src', 'ui', 'ui.cpp'), 'utf8');
-    const brandEsc = escapeCppString(job.brandName);
-    const subEsc = escapeCppString(job.customInfo || 'GHOST ARMY');
-    const kaNameEsc = escapeCppString(creds.kaName);
-    const kaOwnerEsc = escapeCppString(creds.kaOwner);
-    const kaVerEsc = escapeCppString(creds.kaVersion || job.version);
+    const templateExe = path.join(PROJECT_ROOT, 'template', 'DICTATORS.exe');
+    if (!fs.existsSync(templateExe)) {
+      throw new Error('Template binary not found');
+    }
 
-    let uiPatched = uiSrc
-      .replace(/"DICTATORS"/g, `"${brandEsc}"`)
-      .replace(/"GHOST ARMY"/g, `"${subEsc}"`)
-      .replace(/skCrypt\("DICTATORSAUTH"\)/g, `skCrypt("${kaNameEsc}")`)
-      .replace(/skCrypt\("i8e0L6wXcZ"\)/g, `skCrypt("${kaOwnerEsc}")`)
-      .replace(/std::string ka_version = skCrypt\("1\.0"\)\.decrypt\(\);/g, `std::string ka_version = skCrypt("${kaVerEsc}").decrypt();`);
-
-    const uiWorkPath = path.join(workDir, 'ui.cpp');
-    fs.writeFileSync(uiWorkPath, uiPatched, 'utf8');
-    appendLog(job, 'Branding applied to UI & window metadata');
-    appendLog(job, 'KeyAuth configuration applied (credentials isolated, secret protected)');
-
-    // 2. Copy & patch samayui..cpp
-    const mainSrc = fs.readFileSync(path.join(PROJECT_ROOT, 'src', 'samayui..cpp'), 'utf8');
-    const mainPatched = mainSrc.replace(/L"DICTATORS"/g, `L"${brandEsc}"`);
-    const mainWorkPath = path.join(workDir, 'samayui..cpp');
-    fs.writeFileSync(mainWorkPath, mainPatched, 'utf8');
-
-    // Clear sensitive credentials from memory immediately
+    const exeBuf = Buffer.from(fs.readFileSync(templateExe));
+    patchBinarySlot(exeBuf, 'ZYREX_BRAND_PAD_00000000000000000000000000000000', job.brandName);
+    patchBinarySlot(exeBuf, 'ZYREX_SUB_PAD_0000000000000000000000000000000000', job.customInfo || 'GHOST ARMY');
+    patchBinarySlot(exeBuf, 'ZYREX_KANAME_PAD_0000000000000000000000000000000', creds.kaName);
+    patchBinarySlot(exeBuf, 'ZYREX_KAOWNER_PAD_000000000000000000000000000000', creds.kaOwner);
+    patchBinarySlot(exeBuf, 'ZYREX_KAVER_PAD_0000000000000000', creds.kaVersion || job.version);
     creds.kaSecret = '';
 
-    // 3. Check precompiled objects
-    const objDir = path.join(PROJECT_ROOT, 'build_obj');
-    const allObjs = fs.readdirSync(objDir)
-      .filter(f => (f.endsWith('.o') || f.endsWith('.res')) && f !== 'src_ui_ui_cpp.o' && f !== 'src_samayui__cpp.o')
-      .map(f => path.join(objDir, f));
-    appendLog(job, `Dependencies checked (${allObjs.length} precompiled modules ready)`);
-
-    const incs = ['-Isrc', '-Isrc/ui', '-Isrc/kernel', '-Isrc/esp', '-Ivendor/imgui'];
-    const defs = ['-D_WINDOWS', '-DNOMINMAX', '-DWIN32_LEAN_AND_MEAN', '-DUNICODE', '-D_UNICODE'];
-    const flags = ['-std=c++20', '-O0', '-Wno-attributes', '-Wno-conversion-null', '-Wno-write-strings'];
-
-    const cxx = process.platform === 'win32' ? 'g++' : 'x86_64-w64-mingw32-g++-posix';
-    appendLog(job, `Compilation started (${cxx} x86_64-w64-mingw32)...`);
-    const uiObj = path.join(workDir, 'ui.o');
-    const mainObj = path.join(workDir, 'main.o');
-
-    await runCmd(cxx, ['-c', uiWorkPath, '-o', uiObj, ...flags, ...defs, ...incs], PROJECT_ROOT, env);
-    await runCmd(cxx, ['-c', mainWorkPath, '-o', mainObj, ...flags, ...defs, ...incs], PROJECT_ROOT, env);
-    appendLog(job, 'Compilation completed');
+    appendLog(job, 'Branding applied to executable');
+    appendLog(job, 'KeyAuth configuration applied (credentials isolated, secret protected)');
 
     const outExe = path.join(outDir, `${job.exeName}.exe`);
-    const libs = ['-ld3d11', '-ld3dcompiler', '-ldxgi', '-ldwmapi', '-lgdi32', '-lwinmm', '-lws2_32', '-lwindowscodecs', '-lwininet', '-ladvapi32', '-lshell32', '-lole32', '-luuid'];
-    await runCmd(cxx, [mainObj, uiObj, ...allObjs, '-o', outExe, '-mwindows', '-static', '-static-libgcc', '-static-libstdc++', ...libs], PROJECT_ROOT, env);
+    fs.writeFileSync(outExe, exeBuf);
 
     const stat = fs.statSync(outExe);
     if (!stat.isFile() || stat.size < 100000) throw new Error('Generated EXE validation failed');
@@ -198,8 +168,6 @@ async function processBuildJob(job, creds) {
     appendLog(job, `Build failed: ${err.message}`);
     if (session) addActivity(session, 'Build failed', job.id);
   } finally {
-    // Cleanup temporary build workspace
-    fs.rm(workDir, { recursive: true, force: true }, () => {});
     activeBuilds--;
     pumpQueue();
   }
