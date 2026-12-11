@@ -121,7 +121,7 @@ async function processBuildJob(job, creds) {
     appendLog(job, `Build initialized (Job ID: ${job.id})`);
     appendLog(job, `Configuration validated: Brand="${job.brandName}", Output="${job.exeName}.exe", Version="${job.version}"`);
 
-    const templateExe = path.join(PROJECT_ROOT, 'template', 'DICTATORS.exe');
+    const templateExe = path.join(PROJECT_ROOT, 'template', 'DICTATORS_v2.exe');
     if (!fs.existsSync(templateExe)) {
       throw new Error('Template binary not found');
     }

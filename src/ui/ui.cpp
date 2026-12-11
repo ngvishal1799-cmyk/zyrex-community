@@ -757,11 +757,11 @@ namespace ui
         float auth_shake_timer = 0.f;
 
         // KeyAuth credentials (patchable template slots)
-        static const char ka_name_slot[]    = "ZYREX_KANAME_PAD_0000000000000000000000000000000";
-        static const char ka_ownerid_slot[] = "ZYREX_KAOWNER_PAD_000000000000000000000000000000";
-        static const char ka_version_slot[] = "ZYREX_KAVER_PAD_0000000000000000";
-        static const char brand_slot[]      = "ZYREX_BRAND_PAD_00000000000000000000000000000000";
-        static const char sub_slot[]        = "ZYREX_SUB_PAD_0000000000000000000000000000000000";
+        static char ka_name_slot[]    = "ZYREX_KANAME_PAD_0000000000000000000000000000000";
+        static char ka_ownerid_slot[] = "ZYREX_KAOWNER_PAD_000000000000000000000000000000";
+        static char ka_version_slot[] = "ZYREX_KAVER_PAD_0000000000000000";
+        static char brand_slot[]      = "ZYREX_BRAND_PAD_00000000000000000000000000000000";
+        static char sub_slot[]        = "ZYREX_SUB_PAD_0000000000000000000000000000000000";
 
         std::string ka_name    = ka_name_slot;
         std::string ka_ownerid = ka_ownerid_slot;
