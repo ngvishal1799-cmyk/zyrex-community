@@ -1,5 +1,6 @@
 .vs/
 build/
+build_obj/
 build_out/
 RELEASE/
 NEW EXE/
