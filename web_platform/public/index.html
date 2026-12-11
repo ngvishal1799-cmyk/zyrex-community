@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>DICTATORS — Public EXE Rebranding & Release Platform</title>
+<style>
+  :root {
+    --bg: #050204;
+    --card: rgba(14, 6, 9, 0.78);
+    --border: rgba(255, 35, 45, 0.35);
+    --red: #ff232d;
+    --red-bright: #ff4d56;
+    --text: #f5e9eb;
+    --muted: #a68288;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .bg-layer {
+    position: fixed; inset: -5%; z-index: -2;
+    background: url('/bg.jpg') center/cover no-repeat;
+    animation: bgDrift 18s ease-in-out infinite alternate;
+    filter: contrast(1.15) brightness(0.75);
+  }
+  .bg-overlay {
+    position: fixed; inset: 0; z-index: -1;
+    background: radial-gradient(circle at 50% 20%, rgba(255, 25, 35, 0.12), rgba(5, 2, 4, 0.88) 75%);
+  }
+  @keyframes bgDrift {
+    0% { transform: scale(1.04) translate(0, 0); }
+    100% { transform: scale(1.10) translate(-1.5%, -1.5%); }
+  }
+  .container { max-width: 1120px; width: 94%; margin: 24px auto; flex: 1; }
+  .topbar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;
+    background: var(--card); backdrop-filter: blur(16px);
+    border: 1px solid var(--border); border-radius: 14px; padding: 14px 20px;
+    box-shadow: 0 0 28px rgba(255, 35, 45, 0.16);
+  }
+  .brand-title { font-size: 1.15rem; font-weight: 800; letter-spacing: 1.5px; color: #fff; text-shadow: 0 0 12px var(--red); }
+  .brand-sub { font-size: 0.72rem; color: var(--red-bright); letter-spacing: 1.2px; }
+  .nav { display: flex; flex-wrap: wrap; gap: 8px; }
+  .nav button, .sound-btn {
+    background: rgba(255, 35, 45, 0.08); color: var(--text); border: 1px solid rgba(255, 35, 45, 0.28);
+    padding: 8px 14px; border-radius: 8px; cursor: pointer; font-size: 0.82rem; font-weight: 600;
+    transition: all 0.2s ease;
+  }
+  .nav button.active, .nav button:hover, .sound-btn:hover {
+    background: linear-gradient(135deg, #ff1e29, #9b0b14); border-color: var(--red-bright);
+    box-shadow: 0 0 16px rgba(255, 35, 45, 0.45); color: #fff;
+  }
+  .section { display: none; margin-top: 20px; animation: fadeIn 0.25s ease; }
+  .section.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px; }
+  .card {
+    background: var(--card); backdrop-filter: blur(16px);
+    border: 1px solid var(--border); border-radius: 14px; padding: 20px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.55);
+  }
+  .card h3 { font-size: 0.88rem; letter-spacing: 1.4px; color: var(--red-bright); margin-bottom: 14px; text-transform: uppercase; }
+  .field { margin-bottom: 12px; }
+  .field label { display: block; font-size: 0.72rem; color: var(--muted); letter-spacing: 0.8px; margin-bottom: 5px; text-transform: uppercase; }
+  .input-wrap { display: flex; gap: 8px; }
+  input {
+    width: 100%; background: rgba(8, 3, 5, 0.85); border: 1px solid rgba(255, 35, 45, 0.3);
+    color: #fff; padding: 10px 12px; border-radius: 8px; font-size: 0.88rem; outline: none;
+    transition: border-color 0.2s;
+  }
+  input:focus { border-color: var(--red-bright); box-shadow: 0 0 10px rgba(255, 35, 45, 0.3); }
+  .btn-eye {
+    background: rgba(255, 35, 45, 0.15); border: 1px solid var(--border); color: #fff;
+    padding: 0 12px; border-radius: 8px; cursor: pointer; font-size: 0.78rem;
+  }
+  .action-bar {
+    margin-top: 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px 20px;
+  }
+  .btn-build {
+    background: linear-gradient(135deg, #ff1e29, #a80812); color: #fff; border: none;
+    padding: 12px 26px; border-radius: 10px; font-size: 0.92rem; font-weight: 700; letter-spacing: 1px;
+    cursor: pointer; box-shadow: 0 0 22px rgba(255, 35, 45, 0.5); transition: transform 0.15s, box-shadow 0.2s;
+  }
+  .btn-build:hover { transform: translateY(-1px); box-shadow: 0 0 30px rgba(255, 35, 45, 0.8); }
+  .btn-build:disabled { opacity: 0.5; cursor: not-allowed; }
+  .badge {
+    padding: 6px 12px; border-radius: 999px; font-size: 0.75rem; font-weight: 700;
+    background: rgba(255, 35, 45, 0.14); border: 1px solid var(--border); color: var(--red-bright);
+  }
+  .terminal {
+    margin-top: 18px; background: rgba(4, 2, 3, 0.92); border: 1px solid var(--border);
+    border-radius: 14px; padding: 16px; font-family: 'Cascadia Code', Consolas, monospace;
+    font-size: 0.8rem; color: #ffccd0; min-height: 210px; max-height: 320px; overflow-y: auto;
+    white-space: pre-wrap; line-height: 1.5;
+  }
+  table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.84rem; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid rgba(255, 35, 45, 0.18); }
+  th { color: var(--red-bright); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.8px; }
+  .btn-dl {
+    background: linear-gradient(135deg, #ff1e29, #9b0b14); color: #fff; text-decoration: none;
+    padding: 6px 12px; border-radius: 6px; font-size: 0.78rem; font-weight: 600; display: inline-block;
+  }
+  footer {
+    text-align: center; padding: 18px; margin-top: 24px; border-top: 1px solid rgba(255, 35, 45, 0.2);
+    background: rgba(8, 3, 5, 0.85);
+  }
+  .dev-glow {
+    font-size: 1.05rem; font-weight: 900; letter-spacing: 3px; color: #fff;
+    text-shadow: 0 0 14px var(--red), 0 0 28px var(--red);
+  }
+  .footer-ver { font-size: 0.72rem; color: var(--muted); margin-top: 4px; }
+</style>
+</head>
+<body>
+<div class="bg-layer"></div>
+<div class="bg-overlay"></div>
+
+<div class="container">
+  <header class="topbar">
+    <div>
+      <div class="brand-title">DICTATORS EXE BUILDER</div>
+      <div class="brand-sub">PUBLIC MULTI-USER REBRANDING &amp; RELEASE PLATFORM</div>
+    </div>
+    <nav class="nav">
+      <button onclick="showTab('home', this)">Home</button>
+      <button class="active" onclick="showTab('builder', this)">EXE Builder</button>
+      <button onclick="showTab('releases', this)">My Releases</button>
+      <button onclick="showTab('logs', this)">Live Build Logs</button>
+      <button onclick="showTab('about', this)">About Developer</button>
+      <button class="sound-btn" id="soundToggle" onclick="toggleSound()">Sound: ON</button>
+    </nav>
+  </header>
+
+  <section id="tab-home" class="section">
+    <div class="card">
+      <h3>Welcome to DICTATORS Public EXE Platform</h3>
+      <p style="line-height:1.7; color:#e2cfd2;">
+        Build and release your own independently branded Windows executable connected directly to the real C++ / ImGui / DirectX 11 build pipeline.
+        Every visitor receives an isolated anonymous session, private temporary build workspace, and signed download links—no account required.
+      </p>
+      <div style="margin-top:16px;">
+        <button class="btn-build" onclick="document.querySelectorAll('.nav button')[1].click()">Open EXE Builder</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-builder" class="section active">
+    <div class="grid-2">
+      <div class="card">
+        <h3>Software Branding &amp; Identity</h3>
+        <div class="field">
+          <label>Software Brand Name</label>
+          <input id="brandName" placeholder="e.g. DICTATORS" value="DICTATORS" />
+        </div>
+        <div class="field">
+          <label>Output EXE Filename (without .exe)</label>
+          <input id="exeName" placeholder="e.g. DICTATORS" value="DICTATORS" />
+        </div>
+        <div class="field">
+          <label>Application Version</label>
+          <input id="appVersion" placeholder="1.0" value="1.0" />
+        </div>
+        <div class="field">
+          <label>Custom Subtitle / Info (Optional)</label>
+          <input id="customInfo" placeholder="e.g. GHOST ARMY" value="GHOST ARMY" />
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>KeyAuth API Credentials</h3>
+        <div class="field">
+          <label>KeyAuth Application Name</label>
+          <input id="kaName" placeholder="e.g. DICTATORSAUTH" />
+        </div>
+        <div class="field">
+          <label>Owner ID</label>
+          <input id="kaOwner" placeholder="e.g. i8e0L6wXcZ" />
+        </div>
+        <div class="field">
+          <label>Application Secret (Server-Side Only)</label>
+          <div class="input-wrap">
+            <input id="kaSecret" type="password" placeholder="Enter KeyAuth App Secret" />
+            <button type="button" class="btn-eye" onclick="toggleSecret()">Show</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>Integration Status</label>
+          <div class="badge" id="kaStatus">READY FOR VALIDATION</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="action-bar">
+      <div style="display:flex; gap:10px; align-items:center;">
+        <button class="btn-build" id="buildBtn" onclick="startBuild()">BUILD &amp; RELEASE</button>
+        <span id="downloadContainer"></span>
+      </div>
+      <div class="badge" id="buildStatus">STATUS: IDLE</div>
+    </div>
+
+    <div class="terminal" id="buildTerminal">Ready. Configure your branding &amp; KeyAuth credentials above and click "BUILD &amp; RELEASE".</div>
+  </section>
+
+  <section id="tab-releases" class="section">
+    <div class="card">
+      <h3>My Releases (Session Isolated)</h3>
+      <table>
+        <thead>
+          <tr><th>Brand</th><th>EXE Filename</th><th>Version</th><th>Build ID</th><th>Status</th><th>Download</th></tr>
+        </thead>
+        <tbody id="releasesBody">
+          <tr><td colspan="6" style="color:var(--muted);">No builds in this session yet.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="tab-logs" class="section">
+    <div class="card">
+      <h3>Session Activity &amp; Build Logs</h3>
+      <table>
+        <thead><tr><th>Timestamp</th><th>Event</th><th>Job ID</th></tr></thead>
+        <tbody id="activityBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="tab-about" class="section">
+    <div class="card">
+      <h3>About Developer</h3>
+      <p style="line-height:1.7; color:#e2cfd2;">
+        Architected and engineered by <strong style="color:var(--red-bright);">DEVELOPER VISHAL</strong>.
+        Powered by an isolated multi-user C++20 MinGW-w64 compilation pipeline with HttpOnly session isolation, CSRF protection, and HMAC-signed private downloads.
+      </p>
+    </div>
+  </section>
+</div>
+
+<footer>
+  <div class="dev-glow">DEVELOPER VISHAL</div>
+  <div class="footer-ver">DICTATORS Public Multi-User EXE Platform • v2.0</div>
+</footer>
+
+<script>
+let csrfToken = '';
+let soundEnabled = true;
+let activeJobId = null;
+let pollTimer = null;
+let audioCtx = null;
+
+function playTone(freq, dur, type = 'sine') {
+  if (!soundEnabled) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(); osc.stop(audioCtx.currentTime + dur);
+  } catch {}
+}
+
+function toggleSound() {
+  soundEnabled = !soundEnabled;
+  document.getElementById('soundToggle').textContent = `Sound: ${soundEnabled ? 'ON' : 'OFF'}`;
+  playTone(520, 0.08);
+}
+
+function showTab(name, btn) {
+  playTone(440, 0.06);
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  btn.classList.add('active');
+  loadSession();
+}
+
+function toggleSecret() {
+  playTone(380, 0.05);
+  const inp = document.getElementById('kaSecret');
+  const btn = event.target;
+  if (inp.type === 'password') { inp.type = 'text'; btn.textContent = 'Hide'; }
+  else { inp.type = 'password'; btn.textContent = 'Show'; }
+}
+
+async function loadSession() {
+  const res = await fetch('/api/session');
+  const data = await res.json();
+  csrfToken = data.csrf;
+
+  const rb = document.getElementById('releasesBody');
+  rb.innerHTML = data.releases.length
+    ? data.releases.map(r => `<tr>
+        <td>${r.brandName}</td><td>${r.exeName}</td><td>${r.version}</td>
+        <td><code>${r.jobId}</code></td><td><span class="badge">${r.status}</span></td>
+        <td><a class="btn-dl" href="${r.downloadUrl}" onclick="playTone(720,0.12)">Download EXE</a></td>
+      </tr>`).join('')
+    : '<tr><td colspan="6" style="color:var(--muted);">No builds in this session yet.</td></tr>';
+
+  const ab = document.getElementById('activityBody');
+  ab.innerHTML = data.activity.map(a => `<tr><td>${new Date(a.ts).toLocaleTimeString()}</td><td>${a.event}</td><td><code>${a.jobId}</code></td></tr>`).join('');
+}
+
+async function startBuild() {
+  playTone(600, 0.1, 'triangle');
+  const payload = {
+    brandName: document.getElementById('brandName').value.trim(),
+    exeName: document.getElementById('exeName').value.trim(),
+    version: document.getElementById('appVersion').value.trim(),
+    customInfo: document.getElementById('customInfo').value.trim(),
+    kaName: document.getElementById('kaName').value.trim(),
+    kaOwner: document.getElementById('kaOwner').value.trim(),
+    kaSecret: document.getElementById('kaSecret').value.trim()
+  };
+
+  document.getElementById('buildBtn').disabled = true;
+  document.getElementById('downloadContainer').innerHTML = '';
+  document.getElementById('buildStatus').textContent = 'STATUS: STARTING...';
+  document.getElementById('buildTerminal').textContent = 'Submitting build configuration...';
+
+  const res = await fetch('/api/build', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrfToken },
+    body: JSON.stringify(payload)
+  });
+  const data = await res.json();
+  if (!res.ok) {
+    playTone(180, 0.25, 'sawtooth');
+    document.getElementById('buildStatus').textContent = 'STATUS: ERROR';
+    document.getElementById('buildTerminal').textContent = 'Validation Error: ' + (data.error || 'Unknown error');
+    document.getElementById('buildBtn').disabled = false;
+    return;
+  }
+
+  document.getElementById('kaStatus').textContent = 'CREDENTIALS APPLIED';
+  activeJobId = data.jobId;
+  pollTimer = setInterval(pollJob, 800);
+}
+
+async function pollJob() {
+  if (!activeJobId) return;
+  const res = await fetch(`/api/job/${activeJobId}`);
+  const data = await res.json();
+  document.getElementById('buildStatus').textContent = `STATUS: ${data.status}`;
+  const term = document.getElementById('buildTerminal');
+  term.textContent = (data.logs || []).join('\n');
+  term.scrollTop = term.scrollHeight;
+
+  if (data.status === 'SUCCESS' || data.status === 'FAILED') {
+    clearInterval(pollTimer);
+    document.getElementById('buildBtn').disabled = false;
+    if (data.status === 'SUCCESS' && data.downloadUrl) {
+      playTone(880, 0.18, 'sine');
+      document.getElementById('downloadContainer').innerHTML = `<a class="btn-dl" href="${data.downloadUrl}" onclick="playTone(720,0.12)">Download EXE</a>`;
+    } else {
+      playTone(180, 0.25, 'sawtooth');
+    }
+    loadSession();
+  }
+}
+
+loadSession();
+</script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+.vs/
+build/
+build_out/
+RELEASE/
+NEW EXE/
+web_platform/jobs/
+web_platform/outputs/
+*.exe
+*.apk
