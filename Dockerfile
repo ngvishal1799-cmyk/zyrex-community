@@ -10,7 +10,7 @@ WORKDIR /app
 COPY . .
 
 # Precompile all static modules with the exact container MinGW-w64 GCC-POSIX toolchain (fixes ABI mismatch)
-RUN mkdir -p build_obj && \
+RUN rm -rf build_obj && mkdir -p build_obj && \
     x86_64-w64-mingw32-windres resources.rc -O coff -o build_obj/resources.res && \
     FLAGS="-std=c++20 -O1 -Wno-attributes -Wno-conversion-null -Wno-write-strings -D_WINDOWS -DNOMINMAX -DWIN32_LEAN_AND_MEAN -DUNICODE -D_UNICODE -Isrc -Isrc/ui -Isrc/kernel -Isrc/esp -Ivendor/imgui" && \
     for f in \

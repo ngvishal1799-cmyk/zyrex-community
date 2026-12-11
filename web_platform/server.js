@@ -155,15 +155,17 @@ async function processBuildJob(job, creds) {
 
     const incs = ['-Isrc', '-Isrc/ui', '-Isrc/kernel', '-Isrc/esp', '-Ivendor/imgui'];
     const defs = ['-D_WINDOWS', '-DNOMINMAX', '-DWIN32_LEAN_AND_MEAN', '-DUNICODE', '-D_UNICODE'];
-    const flags = ['-std=c++20', '-O1', '-Wno-attributes', '-Wno-conversion-null', '-Wno-write-strings'];
+    const flags = ['-std=c++20', '-O0', '-Wno-attributes', '-Wno-conversion-null', '-Wno-write-strings'];
 
     const cxx = process.platform === 'win32' ? 'g++' : 'x86_64-w64-mingw32-g++-posix';
     appendLog(job, `Compilation started (${cxx} x86_64-w64-mingw32)...`);
     const uiObj = path.join(workDir, 'ui.o');
     const mainObj = path.join(workDir, 'main.o');
 
-    await runCmd(cxx, ['-c', uiWorkPath, '-o', uiObj, ...flags, ...defs, ...incs], PROJECT_ROOT, env);
-    await runCmd(cxx, ['-c', mainWorkPath, '-o', mainObj, ...flags, ...defs, ...incs], PROJECT_ROOT, env);
+    await Promise.all([
+      runCmd(cxx, ['-c', uiWorkPath, '-o', uiObj, ...flags, ...defs, ...incs], PROJECT_ROOT, env),
+      runCmd(cxx, ['-c', mainWorkPath, '-o', mainObj, ...flags, ...defs, ...incs], PROJECT_ROOT, env)
+    ]);
     appendLog(job, 'Compilation completed');
 
     const outExe = path.join(outDir, `${job.exeName}.exe`);
