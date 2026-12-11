@@ -157,17 +157,18 @@ async function processBuildJob(job, creds) {
     const defs = ['-D_WINDOWS', '-DNOMINMAX', '-DWIN32_LEAN_AND_MEAN', '-DUNICODE', '-D_UNICODE'];
     const flags = ['-std=c++20', '-O2', '-Wno-attributes', '-Wno-conversion-null', '-Wno-write-strings'];
 
-    appendLog(job, 'Compilation started (g++ x86_64-w64-mingw32)...');
+    const cxx = process.platform === 'win32' ? 'g++' : 'x86_64-w64-mingw32-g++';
+    appendLog(job, `Compilation started (${cxx} x86_64-w64-mingw32)...`);
     const uiObj = path.join(workDir, 'ui.o');
     const mainObj = path.join(workDir, 'main.o');
 
-    await runCmd('g++', ['-c', uiWorkPath, '-o', uiObj, ...flags, ...defs, ...incs], PROJECT_ROOT, env);
-    await runCmd('g++', ['-c', mainWorkPath, '-o', mainObj, ...flags, ...defs, ...incs], PROJECT_ROOT, env);
+    await runCmd(cxx, ['-c', uiWorkPath, '-o', uiObj, ...flags, ...defs, ...incs], PROJECT_ROOT, env);
+    await runCmd(cxx, ['-c', mainWorkPath, '-o', mainObj, ...flags, ...defs, ...incs], PROJECT_ROOT, env);
     appendLog(job, 'Compilation completed');
 
     const outExe = path.join(outDir, `${job.exeName}.exe`);
     const libs = ['-ld3d11', '-ld3dcompiler', '-ldxgi', '-ldwmapi', '-lgdi32', '-lwinmm', '-lws2_32', '-lwindowscodecs', '-lwininet', '-ladvapi32', '-lshell32', '-lole32', '-luuid'];
-    await runCmd('g++', [mainObj, uiObj, ...allObjs, '-o', outExe, '-mwindows', '-static', '-static-libgcc', '-static-libstdc++', ...libs], PROJECT_ROOT, env);
+    await runCmd(cxx, [mainObj, uiObj, ...allObjs, '-o', outExe, '-mwindows', '-static', '-static-libgcc', '-static-libstdc++', ...libs], PROJECT_ROOT, env);
 
     const stat = fs.statSync(outExe);
     if (!stat.isFile() || stat.size < 100000) throw new Error('Generated EXE validation failed');
