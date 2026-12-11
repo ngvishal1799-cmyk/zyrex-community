@@ -157,7 +157,7 @@ async function processBuildJob(job, creds) {
     const defs = ['-D_WINDOWS', '-DNOMINMAX', '-DWIN32_LEAN_AND_MEAN', '-DUNICODE', '-D_UNICODE'];
     const flags = ['-std=c++20', '-O2', '-Wno-attributes', '-Wno-conversion-null', '-Wno-write-strings'];
 
-    const cxx = process.platform === 'win32' ? 'g++' : 'x86_64-w64-mingw32-g++';
+    const cxx = process.platform === 'win32' ? 'g++' : 'x86_64-w64-mingw32-g++-posix';
     appendLog(job, `Compilation started (${cxx} x86_64-w64-mingw32)...`);
     const uiObj = path.join(workDir, 'ui.o');
     const mainObj = path.join(workDir, 'main.o');
