@@ -128,6 +128,7 @@ async function processBuildJob(job, creds) {
 
     const exeBuf = Buffer.from(fs.readFileSync(templateExe));
     patchBinarySlot(exeBuf, 'ZYREX_BRAND_PAD_00000000000000000000000000000000', job.brandName);
+    patchBinarySlot(exeBuf, 'ZYREX_UIBRAND_PAD_000000000000000000000000000000', job.brandName);
     patchBinarySlot(exeBuf, 'ZYREX_SUB_PAD_0000000000000000000000000000000000', job.customInfo || 'v2.4 (x64)');
     patchBinarySlot(exeBuf, 'ZYREX_KANAME_PAD_0000000000000000000000000000000', creds.kaName);
     patchBinarySlot(exeBuf, 'ZYREX_KAOWNER_PAD_000000000000000000000000000000', creds.kaOwner);
