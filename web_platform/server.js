@@ -121,16 +121,17 @@ async function processBuildJob(job, creds) {
     appendLog(job, `Build initialized (Job ID: ${job.id})`);
     appendLog(job, `Configuration validated: Brand="${job.brandName}", Output="${job.exeName}.exe", Version="${job.version}"`);
 
-    const templateExe = path.join(PROJECT_ROOT, 'template', 'DICTATORS_v2.exe');
+    const templateExe = path.join(PROJECT_ROOT, 'template', 'XTREME.exe');
     if (!fs.existsSync(templateExe)) {
       throw new Error('Template binary not found');
     }
 
     const exeBuf = Buffer.from(fs.readFileSync(templateExe));
     patchBinarySlot(exeBuf, 'ZYREX_BRAND_PAD_00000000000000000000000000000000', job.brandName);
-    patchBinarySlot(exeBuf, 'ZYREX_SUB_PAD_0000000000000000000000000000000000', job.customInfo || 'GHOST ARMY');
+    patchBinarySlot(exeBuf, 'ZYREX_SUB_PAD_0000000000000000000000000000000000', job.customInfo || 'v2.4 (x64)');
     patchBinarySlot(exeBuf, 'ZYREX_KANAME_PAD_0000000000000000000000000000000', creds.kaName);
     patchBinarySlot(exeBuf, 'ZYREX_KAOWNER_PAD_000000000000000000000000000000', creds.kaOwner);
+    patchBinarySlot(exeBuf, 'ZYREX_KASECRET_PAD_0000000000000000000000000000000000000000000000000000000000000000', creds.kaSecret);
     patchBinarySlot(exeBuf, 'ZYREX_KAVER_PAD_0000000000000000', creds.kaVersion || job.version);
     creds.kaSecret = '';
 
